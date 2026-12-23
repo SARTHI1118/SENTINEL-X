@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sentinel-x.local/schemas/events/process-event.schema.json",
+  "title": "SENTINEL-X Process Event",
+  "allOf": [
+    { "$ref": "common-event.schema.json" },
+    {
+      "type": "object",
+      "properties": {
+        "event_type": { "const": "process" },
+        "process": {
+          "type": "object",
+          "properties": {
+            "action": { "type": "string", "enum": ["start", "stop"] },
+            "pid": { "type": "integer", "minimum": 0 },
+            "parent_pid": { "type": "integer", "minimum": 0 },
+            "image_path": { "type": "string", "minLength": 1, "maxLength": 4096 },
+            "command_line": { "type": "string", "maxLength": 32768 },
+            "user_id": { "type": "string", "maxLength": 256 }
+          },
+          "required": ["action", "pid"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["process"]
+    }
+  ]
+}

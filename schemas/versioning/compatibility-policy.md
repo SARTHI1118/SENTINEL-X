@@ -1,0 +1,3 @@
+# Event schema compatibility policy
+
+`schemas/events/` is authoritative. Every event includes `schema_version`; semantic versioning is used for compatibility decisions. Additive optional fields may be compatible when consumers ignore unknown properties. Removing or renaming fields, changing types/meaning, or tightening required constraints is breaking and requires a new major schema version plus a documented migration window. Consumers must reject unsupported major versions safely and report the version without logging sensitive payloads. This policy is a design baseline and must be exercised by contract tests before rollout.

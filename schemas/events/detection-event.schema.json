@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sentinel-x.local/schemas/events/detection-event.schema.json",
+  "title": "SENTINEL-X Detection Event",
+  "allOf": [
+    { "$ref": "common-event.schema.json" },
+    {
+      "type": "object",
+      "properties": {
+        "event_type": { "const": "detection" },
+        "detection": {
+          "type": "object",
+          "properties": {
+            "rule_id": { "type": "string", "minLength": 1, "maxLength": 256 },
+            "rule_version": { "type": "string", "minLength": 1, "maxLength": 64 },
+            "title": { "type": "string", "minLength": 1, "maxLength": 512 },
+            "severity": { "type": "string", "enum": ["informational", "low", "medium", "high", "critical"] },
+            "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+            "source_event_ids": { "type": "array", "items": { "type": "string", "format": "uuid" }, "minItems": 1, "uniqueItems": true }
+          },
+          "required": ["rule_id", "rule_version", "title", "severity", "source_event_ids"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["detection"]
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+name: Windows native foundation build
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  native-foundation:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure with MSVC
+        run: cmake -S agents/windows/native -B agents/windows/native/out -A x64
+      - name: Build foundation target
+        run: cmake --build agents/windows/native/out --config Release
+      - name: Run registered native tests
+        run: ctest --test-dir agents/windows/native/out -C Release --output-on-failure

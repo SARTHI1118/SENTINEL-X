@@ -1,0 +1,34 @@
+:root {
+  color: #e7edf5;
+  background: #111820;
+  font-family: Inter, "Segoe UI", sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+}
+
+.foundation {
+  width: min(720px, calc(100% - 48px));
+  margin: 14vh auto;
+  line-height: 1.6;
+}
+
+.eyebrow {
+  color: #63d8ed;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.status {
+  color: #b8c7d7;
+}

@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sentinel-x.local/schemas/events/file-event.schema.json",
+  "title": "SENTINEL-X File Event",
+  "allOf": [
+    { "$ref": "common-event.schema.json" },
+    {
+      "type": "object",
+      "properties": {
+        "event_type": { "const": "file" },
+        "file": {
+          "type": "object",
+          "properties": {
+            "action": { "type": "string", "enum": ["create", "modify", "delete", "rename"] },
+            "path": { "type": "string", "minLength": 1, "maxLength": 4096 },
+            "process_id": { "type": "integer", "minimum": 0 },
+            "size_bytes": { "type": "integer", "minimum": 0 },
+            "sha256": { "type": "string", "pattern": "^[a-fA-F0-9]{64}$" }
+          },
+          "required": ["action", "path"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["file"]
+    }
+  ]
+}

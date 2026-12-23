@@ -1,0 +1,75 @@
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+*.cer
+*.crt
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# JavaScript / TypeScript
+node_modules/
+.npm/
+npm-debug.log*
+frontend/dist/
+frontend/coverage/
+
+# Build outputs (scoped so source under kernel/*/build remains trackable)
+/build/
+/out/
+/target/
+agents/windows/native/out/
+agents/windows/native/build-output/
+kernel/**/build-output/
+**/CMakeFiles/
+**/CMakeCache.txt
+**/cmake_install.cmake
+*.obj
+*.o
+*.pdb
+*.ilk
+*.lib
+*.dll
+*.exe
+
+# IDE and operating system files
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+!.vscode/tasks.json
+.idea/
+*.user
+*.suo
+.DS_Store
+Thumbs.db
+
+# Logs and generated reports
+*.log
+coverage/
+test-results/
+
+# Sensitive forensic data; never store evidence artifacts in Git
+*.dmp
+*.dump
+*.mem
+*.raw
+*.vmem
+*.lime
+*.aff4
+evidence/
+forensic-evidence/
+memory-captures/

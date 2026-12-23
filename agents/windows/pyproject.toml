@@ -1,0 +1,2 @@
+# Retained empty legacy scaffold only. The approved Windows agent is native C++ under native/.
+# Do not add a Python runtime or dependencies for the Windows endpoint.

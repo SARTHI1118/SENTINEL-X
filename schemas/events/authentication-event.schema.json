@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sentinel-x.local/schemas/events/authentication-event.schema.json",
+  "title": "SENTINEL-X Authentication Event",
+  "allOf": [
+    { "$ref": "common-event.schema.json" },
+    {
+      "type": "object",
+      "properties": {
+        "event_type": { "const": "authentication" },
+        "authentication": {
+          "type": "object",
+          "properties": {
+            "action": { "type": "string", "enum": ["success", "failure", "session_start", "session_end"] },
+            "account": { "type": "string", "minLength": 1, "maxLength": 256 },
+            "logon_type": { "type": "string", "maxLength": 64 },
+            "source_address": { "type": "string", "maxLength": 128 },
+            "failure_reason": { "type": "string", "maxLength": 512 }
+          },
+          "required": ["action", "account"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["authentication"]
+    }
+  ]
+}

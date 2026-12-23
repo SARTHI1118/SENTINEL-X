@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sentinel-x.local/schemas/events/common-event.schema.json",
+  "title": "SENTINEL-X Common Security Event",
+  "description": "Versioned envelope for endpoint events. This contract does not claim that any collector is implemented.",
+  "type": "object",
+  "properties": {
+    "schema_version": { "type": "string", "const": "1.0.0" },
+    "event_id": { "type": "string", "format": "uuid" },
+    "event_type": {
+      "type": "string",
+      "enum": ["process", "file", "network", "authentication", "detection"]
+    },
+    "timestamp": { "type": "string", "format": "date-time" },
+    "endpoint": {
+      "type": "object",
+      "properties": {
+        "endpoint_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "hostname": { "type": "string", "minLength": 1, "maxLength": 255 },
+        "platform": { "type": "string", "enum": ["windows", "linux"] },
+        "platform_version": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["endpoint_id", "hostname", "platform"],
+      "additionalProperties": false
+    },
+    "source": {
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "version": { "type": "string", "maxLength": 64 },
+        "platform_source": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["name"],
+      "additionalProperties": false
+    },
+    "observed_at": { "type": "string", "format": "date-time" }
+  },
+  "required": ["schema_version", "event_id", "event_type", "timestamp", "endpoint", "source"],
+  "additionalProperties": true
+}
