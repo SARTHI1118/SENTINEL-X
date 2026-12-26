@@ -9,7 +9,7 @@ Independent agent, backend, and UI definitions would drift and make event valida
 
 ## Decision
 
-Keep the authoritative JSON Schema contracts under `schemas/events/`. The initial common envelope requires schema version, UUID event ID, event type, timestamp, endpoint identity/platform, and source metadata. Event-specific schemas reference the common schema. C++ and Python validate against these definitions; generated models may be added only from the authoritative schemas.
+Keep the authoritative JSON Schema contracts under `schemas/events/`. The initial common envelope requires schema version, UUID event ID, event type, timestamp, endpoint identity/platform, and source metadata. Event-specific schemas reference the common schema. C++ and Python validate against these definitions; generated models may be added only from the authoritative schemas. The backend uses `jsonschema[format]` at runtime for authoritative event validation, so format dependencies for date-time checks are installed with the library rather than left optional.
 
 ## Alternatives considered
 

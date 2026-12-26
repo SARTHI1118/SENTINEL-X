@@ -1,1 +1,4 @@
-# Native unit tests will be registered here when the first testable agent behavior is added.
+add_executable(sentinel_event_contract_tests event_contract_tests.cpp)
+target_link_libraries(sentinel_event_contract_tests PRIVATE sentinel_event_contract)
+target_compile_features(sentinel_event_contract_tests PRIVATE cxx_std_20)
+add_test(NAME sentinel_event_contract_tests COMMAND sentinel_event_contract_tests)

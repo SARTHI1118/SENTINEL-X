@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0.0",
+  "event_id": "not-a-uuid",
+  "event_type": "process",
+  "timestamp": "2026-12-23T10:15:30Z",
+  "endpoint": {
+    "endpoint_id": "lab-endpoint-01",
+    "hostname": "lab-win-01",
+    "platform": "windows",
+    "platform_version": "Windows 11 test fixture"
+  },
+  "source": {
+    "name": "fixture-generator",
+    "version": "1.0",
+    "platform_source": "synthetic-fixture"
+  }
+}

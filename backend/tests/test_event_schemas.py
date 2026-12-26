@@ -1,44 +1,101 @@
-"""Validate the authoritative event JSON Schemas without creating copies."""
+"""Positive and negative contract tests for the authoritative event schemas."""
 
 import json
 from pathlib import Path
 
-from jsonschema import Draft202012Validator, FormatChecker
-from referencing import Registry, Resource
+import pytest
 
-SCHEMA_DIRECTORY = Path(__file__).resolve().parents[2] / "schemas" / "events"
+from app.ingest.validator import EventContractError, EventSchemaRegistry
+
+FIXTURE_DIRECTORY = Path(__file__).resolve().parents[2] / "schemas" / "events" / "fixtures"
+VALID_FIXTURES = sorted((FIXTURE_DIRECTORY / "valid").glob("*.json"))
+INVALID_FIXTURES = sorted((FIXTURE_DIRECTORY / "invalid").glob("*.json"))
+EXPECTED_VIOLATIONS = {
+    "common.missing-event-id.json": "required",
+    "common.timestamp-wrong-type.json": "type",
+    "common.timestamp-invalid-format.json": "format",
+    "common.event-id-invalid-format.json": "format",
+    "common.unsupported-schema-version.json": "const",
+    "common.unsupported-event-type.json": "enum",
+    "common.endpoint-unknown-property.json": "additionalProperties",
+}
 
 
-def load_event_schemas() -> dict[str, dict]:
-    return {
-        path.name: json.loads(path.read_text(encoding="utf-8"))
-        for path in SCHEMA_DIRECTORY.glob("*.schema.json")
+def fixture_event(path: Path) -> dict:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+@pytest.fixture(scope="module")
+def schema_registry() -> EventSchemaRegistry:
+    return EventSchemaRegistry()
+
+
+def test_all_expected_schemas_are_loaded_and_checked(schema_registry: EventSchemaRegistry) -> None:
+    assert set(schema_registry.event_validators) == {
+        "process",
+        "file",
+        "network",
+        "authentication",
+        "detection",
     }
+    assert "common-event.schema.json" in schema_registry.schemas
 
 
-def test_all_event_schemas_are_valid_and_local_references_resolve() -> None:
-    schemas = load_event_schemas()
-    registry = Registry().with_resources(
-        (schema["$id"], Resource.from_contents(schema)) for schema in schemas.values()
+def test_invalid_schema_definition_is_reported(tmp_path: Path) -> None:
+    (tmp_path / "common-event.schema.json").write_text(
+        json.dumps(
+            {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "$id": "https://sentinel-x.local/invalid.schema.json",
+                "type": "not-a-json-schema-type",
+            }
+        ),
+        encoding="utf-8",
     )
 
-    assert len(schemas) == 6
-    for schema in schemas.values():
-        Draft202012Validator.check_schema(schema)
-        validator = Draft202012Validator(schema, registry=registry, format_checker=FormatChecker())
-        if schema["title"] == "SENTINEL-X Process Event":
-            validator.validate(
-                {
-                    "schema_version": "1.0.0",
-                    "event_id": "f47ac10b-58cc-4372-a567-0e02b2c3d479",
-                    "event_type": "process",
-                    "timestamp": "2026-12-23T00:00:00Z",
-                    "endpoint": {
-                        "endpoint_id": "lab-win-01",
-                        "hostname": "lab-win-01",
-                        "platform": "windows",
-                    },
-                    "source": {"name": "schema-fixture", "platform_source": "fixture"},
-                    "process": {"action": "start", "pid": 1200},
-                },
-            )
+    with pytest.raises(RuntimeError, match="Invalid JSON Schema in common-event.schema.json"):
+        EventSchemaRegistry(schema_directory=tmp_path)
+
+
+@pytest.mark.parametrize("fixture_path", VALID_FIXTURES, ids=lambda path: path.name)
+def test_valid_fixtures_pass(schema_registry: EventSchemaRegistry, fixture_path: Path) -> None:
+    event = fixture_event(fixture_path)
+    if fixture_path.name.startswith("common."):
+        schema_registry.validate_envelope(event)
+    else:
+        schema_registry.validate(event)
+
+
+@pytest.mark.parametrize("fixture_path", INVALID_FIXTURES, ids=lambda path: path.name)
+def test_invalid_fixtures_fail_for_expected_reason(
+    schema_registry: EventSchemaRegistry,
+    fixture_path: Path,
+) -> None:
+    event = fixture_event(fixture_path)
+    expected = EXPECTED_VIOLATIONS.get(fixture_path.name)
+    validator = (
+        schema_registry.common_validator if fixture_path.name.startswith("common.") else None
+    )
+    if validator is None:
+        with pytest.raises(EventContractError) as raised:
+            schema_registry.validate(event)
+        expected = expected or (
+            "enum"
+            if ".unsupported-event-type.json" in fixture_path.name
+            else "required"
+            if ".missing-required-" in fixture_path.name
+            else "type"
+        )
+        assert f"({expected})" in str(raised.value), str(raised.value)
+        return
+
+    with pytest.raises(EventContractError) as raised:
+        schema_registry.validate_envelope(event)
+    assert expected is not None
+    assert f"({expected})" in str(raised.value), str(raised.value)
+
+
+def test_unknown_top_level_properties_are_accepted(schema_registry: EventSchemaRegistry) -> None:
+    event = fixture_event(FIXTURE_DIRECTORY / "valid" / "common.unknown-root-property-allowed.json")
+
+    schema_registry.validate_envelope(event)

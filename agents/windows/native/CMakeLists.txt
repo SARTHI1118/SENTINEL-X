@@ -10,9 +10,12 @@ if(NOT MSVC)
     message(FATAL_ERROR "Use the supported MSVC toolchain from Visual Studio Build Tools.")
 endif()
 
+add_library(sentinel_event_contract STATIC src/event_contract.cpp)
+target_include_directories(sentinel_event_contract PUBLIC include)
+target_compile_features(sentinel_event_contract PUBLIC cxx_std_20)
+
 add_executable(sentinel_windows_agent src/main.cpp)
-target_include_directories(sentinel_windows_agent PRIVATE include)
-target_compile_features(sentinel_windows_agent PRIVATE cxx_std_20)
+target_link_libraries(sentinel_windows_agent PRIVATE sentinel_event_contract)
 target_compile_definitions(sentinel_windows_agent PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX)
 
 if(MSVC)

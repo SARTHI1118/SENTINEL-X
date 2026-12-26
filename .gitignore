@@ -33,6 +33,8 @@ frontend/coverage/
 /out/
 /target/
 agents/windows/native/out/
+agents/windows/native/build/
+agents/windows/native/cmake-build-*/
 agents/windows/native/build-output/
 kernel/**/build-output/
 **/CMakeFiles/
@@ -52,6 +54,7 @@ kernel/**/build-output/
 !.vscode/settings.json
 !.vscode/tasks.json
 .idea/
+.vs/
 *.user
 *.suo
 .DS_Store
