@@ -1,7 +1,7 @@
 # Phase 1.5 validation report
 
-Audit date: 2026-12-23  
-Assessment: **Foundation work completed; Phase 1.5 acceptance remains blocked by unavailable local dependencies and native toolchain.** No endpoint collection, detections, response, memory acquisition, driver, or Linux telemetry was implemented.
+Audit date: 2026-12-26
+Assessment: **Backend closeout is not complete.** Local backend tests and Ruff now pass, but the latest hosted backend CI runs still fail at pytest and clean PostgreSQL migration execution is blocked by missing local credentials. The earlier audit snapshot below is retained as history and superseded by the closeout update. No endpoint collection, detections, response, memory acquisition, driver, or Linux telemetry was implemented.
 
 ## Work completed
 
@@ -89,4 +89,38 @@ Pytest also reported access denied while attempting to write its cache directory
 
 ## Remaining blockers and next action
 
-The acceptance criteria requiring successful Python fixture tests and C++ conformance execution are not met yet. The immediate next action is to approve installation of the declared backend and frontend development dependencies so the Python tests, frontend typecheck, tests, and build can run. Native C++ validation additionally requires the approved MSVC/Windows SDK/CMake toolchain. Do not start Phase 2 until these checks are run and results recorded.
+## Closeout update — 2026-12-26
+
+This section supersedes the 2026-12-23 local dependency and test status above.
+
+### CI diagnosis
+
+- Commit audited: `88d106ba49d725ce8747648b393f63bad46b5776`.
+- Both backend jobs completed dependency installation and failed during `python -m pytest`; Ruff was skipped.
+- The anonymous GitHub job-log API returned HTTP 403 (`Must have admin rights to Repository`) for both jobs. Exact hosted tracebacks remain unavailable. The owner can provide the **pytest step output** from [backend job 160725373064](https://github.com/SARTHI1118/SENTINEL-X/actions/runs/51983565723/job/160725373064) and [Linux backend job 160725373628](https://github.com/SARTHI1118/SENTINEL-X/actions/runs/51983565817/job/160725373628) if hosted logs need independent comparison.
+- Local reproduction using the declared `.[dev]` extra found `tests/test_event_schemas.py::test_invalid_fixtures_fail_for_expected_reason[authentication.account-wrong-type.json]`: the fixture used a string (`"wrong-type"`) for `account`, while the schema correctly accepts strings. Changed the fixture to a numeric value.
+
+### Local backend verification
+
+Commands run from `backend` in an isolated `.venv-phase15` created with Python 3.12.6:
+
+```powershell
+python -m venv .venv-phase15
+.\.venv-phase15\Scripts\python -m pip install -e ".[dev]"
+.\.venv-phase15\Scripts\python -m pytest
+.\.venv-phase15\Scripts\python -m ruff check .
+```
+
+Results:
+
+- `python -m pytest`: **36 passed**. The four health tests cover app factory startup/route registration, liveness without a DB call, readiness when the database check succeeds, and a sanitized 503 when the check fails. The readiness branches are mocked; they do not claim a live PostgreSQL integration test.
+- `python -m ruff check .`: **All checks passed**.
+- Application import/factory smoke check: **passed**, title `SENTINEL-X API`; both factory-created and module-level apps constructed.
+- JSON parse check: **passed**, 35 event schema and fixture documents parsed.
+- Pytest emitted a Starlette/httpx deprecation warning and a cache write permission warning; neither caused test failures.
+
+### Migration verification and remaining blockers
+
+- `python -m alembic upgrade head --sql` with a placeholder URL: **passed as offline SQL generation only**. It rendered the initial PostgreSQL tables, foreign key, indexes, and Alembic version insert. This did not connect to PostgreSQL and does not count as a database migration test.
+- The local PostgreSQL 18 service is running and port 5432 accepts TCP, but neither `SENTINEL_DATABASE_URL` nor the repository `.env` provides a DSN. A passwordless connection to `127.0.0.1:5432` as `postgres` was rejected (`fe_sendauth: no password supplied`). No database was created or changed. Fresh-database migration verification is **blocked** until a local disposable-database credential is supplied/configured.
+- Phase 1.5 remains **incomplete** until the corrected changes are pushed by the owner, the resulting backend and Linux backend GitHub checks both pass (including Ruff), and the initial migration succeeds against a fresh disposable PostgreSQL database. No production database should be used.

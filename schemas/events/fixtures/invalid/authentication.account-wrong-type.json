@@ -16,7 +16,7 @@
   },
   "authentication": {
     "action": "failure",
-    "account": "wrong-type",
+    "account": 42,
     "logon_type": "interactive",
     "failure_reason": "synthetic fixture"
   }
