@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { DashboardLayout } from "./DashboardLayout";
@@ -34,7 +34,10 @@ function renderDashboard(path: string) {
   </Route></Routes></MemoryRouter>);
 }
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
 
 describe("dashboard views", () => {
   it("shows navigation and derives overview counts from the labeled sample lists", async () => {

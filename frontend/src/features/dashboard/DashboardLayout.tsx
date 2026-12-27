@@ -10,13 +10,13 @@ const links = [
 export function DashboardLayout() {
   return (
     <div className="app-shell">
-      <aside className="sidebar" aria-label="Main navigation">
+      <aside className="sidebar">
         <Link className="brand" to="/" aria-label="SENTINEL-X overview">
           <span className="brand-mark" aria-hidden="true">S</span>
           <span>SENTINEL<span className="brand-x">-X</span><small>SECURITY CONSOLE</small></span>
         </Link>
         <p className="nav-label">WORKSPACE</p>
-        <nav className="primary-nav">
+        <nav className="primary-nav" aria-label="Main navigation">
           {links.map(([to, label, number]) => (
             <NavLink key={to} to={to} end={to === "/"}>
               <span className="nav-number">{number}</span>{label}
