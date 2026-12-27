@@ -22,3 +22,25 @@ Install missing tools through their official installers as a separate, explicitl
 ## Current setup commands
 
 Backend commands are in `backend/README.md`; frontend commands are in `frontend/README.md`. The C++ configure/build procedure is in `agents/windows/native/README.md`. PostgreSQL is external and configured with `SENTINEL_DATABASE_URL`. The repository has no dependency lockfiles yet.
+
+## Dashboard local run
+
+Use two PowerShell terminals. In the first, start the backend from the repository root:
+
+```powershell
+Set-Location backend
+$env:SENTINEL_ENVIRONMENT = "development"
+$env:SENTINEL_CORS_ORIGINS = '["http://localhost:5173"]'
+uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+```
+
+In the second, start the frontend:
+
+```powershell
+Set-Location frontend
+$env:VITE_SENTINEL_API_URL = "http://localhost:8000/api/v1"
+npm install
+npm run dev
+```
+
+Open `http://localhost:5173`. The dashboard reads fixed, labeled synthetic fixtures from `GET /api/v1/endpoints` and `GET /api/v1/events`. Those routes exist only when the backend environment is `development`; they return 404 in other environments. The overview counts and recent activity use these same fixture responses. Liveness (`/api/v1/health/live`) and readiness (`/api/v1/health/ready`) are actual independent backend requests; a failed request is shown as unavailable. Readiness needs a valid local PostgreSQL `SENTINEL_DATABASE_URL`. Do not put secrets in frontend `VITE_*` variables. For checks and test commands, see the frontend and backend READMEs.

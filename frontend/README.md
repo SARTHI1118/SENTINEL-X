@@ -1,6 +1,6 @@
-# SENTINEL-X frontend foundation
+# SENTINEL-X dashboard
 
-React, TypeScript, Vite, and a single route are configured. The visible page identifies this as a foundation-only build. It is not an operational SOC dashboard and contains no simulated endpoint metrics.
+React, TypeScript, and Vite provide the Overview, Endpoints, Events, and System Health views. Endpoint and event rows come from deterministic backend development fixtures and are labeled as synthetic throughout the UI. They are not live telemetry. Liveness and readiness always use the backend's real health routes; request failures are shown as unavailable.
 
 ## Commands
 
@@ -12,4 +12,15 @@ npm test
 npm run build
 ```
 
-Node.js 20.19+ is required by the selected Vite line. The repository has no npm lockfile yet; generate and review one when dependencies are installed as an explicitly approved development setup action.
+Node.js 20.19+ is required by the selected Vite line. Set `VITE_SENTINEL_API_URL` before starting Vite to override the API base URL; the default is `http://localhost:8000/api/v1`. This value is public browser configuration. Never put credentials or other secrets in `VITE_*` variables.
+
+From PowerShell, with the backend running on port 8000:
+
+```powershell
+Set-Location frontend
+$env:VITE_SENTINEL_API_URL = "http://localhost:8000/api/v1"
+npm install
+npm run dev
+```
+
+Open `http://localhost:5173`. To use a different frontend origin, add that exact origin to the backend's development-only `SENTINEL_CORS_ORIGINS` JSON array. See the root [development guide](../docs/DEVELOPMENT.md).
