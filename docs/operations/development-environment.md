@@ -1,6 +1,6 @@
 # Development environment validation
 
-Audit date: 2026-12-23. Checks were read-only; no software or system configuration was changed.
+Audit date: 2026-12-29. This Phase 2.4 audit ran application checks in the existing Python virtual environment and frontend dependencies. No software or system configuration was changed.
 
 ## Detected tools
 
@@ -8,7 +8,7 @@ Audit date: 2026-12-23. Checks were read-only; no software or system configurati
 |---|---|
 | Python | 3.12.6 |
 | pip | 26.2.1 for Python 3.12 |
-| Node.js | 24.18.0 |
+| Node.js | 24.18.0 on host; repository CI/runtime target is pinned by `frontend/.nvmrc` |
 | npm | 11.16.0 |
 | Git | 2.55.0; repository is on `main` tracking `origin/main` |
 | VS Code CLI | `code` found and reports 1.151.1; CLI also emitted a nonfatal Crashpad access-denied diagnostic |
@@ -20,7 +20,8 @@ Audit date: 2026-12-23. Checks were read-only; no software or system configurati
 - `cl.exe` is not on PATH; `vswhere.exe` was not detected.
 - Windows SDK registry key was not detected. No SDK installation is claimed.
 - `psql` client is not on PATH, although a PostgreSQL service is running.
-- Backend Python packages and frontend npm packages are not installed. No lockfiles currently exist.
+- `psql`, `pg_isready`, Docker, and Docker Compose are unavailable. A PostgreSQL Windows service accepts TCP on localhost:5432, but no application DSN is configured and the service was not used for database writes.
+- No frontend package lock is present. An offline attempt could not produce a complete cross-platform lock because required npm packages were unavailable in cache. Python dependencies are declared by `pyproject.toml` without a lockfile.
 - Kali Linux was not inspected during this Windows host check.
 
 Tool absence is based on executable/registry/service checks, not on guessed install directories. A developer shell can have a different PATH; verify from the actual Visual Studio Developer PowerShell before native work.
@@ -49,9 +50,10 @@ From the repository root, after dependency installation has been separately appr
 
 ```powershell
 Push-Location backend
-python -m pip install -e ".[dev]"
+python -m pip install -e ".[dev]" # only when dependencies need installing
 python -m pytest
 python -m ruff check .
+python -m alembic heads
 Pop-Location
 
 Push-Location frontend
@@ -61,6 +63,10 @@ npm test
 npm run build
 Pop-Location
 ```
+
+The Phase 2.4 run used the repository's already available Python environment and frontend `node_modules`; dependency installation was not repeated. `npm ci` is not available until a complete lockfile is added. There is no frontend lint script or configured frontend linter. Hosted GitHub Actions results were not accessible from this environment; workflow definitions were inspected locally.
+
+Offline Alembic SQL generation validates migration rendering only. A clean PostgreSQL migration remains unverified until a disposable database and local credentials are available. The Compose configuration is also unverified because Docker and Compose are unavailable. See [Deployment](../DEPLOYMENT.md) for reproducible local commands and those limitations.
 
 For Windows native build, use a Visual Studio Developer PowerShell after installing the toolchain:
 

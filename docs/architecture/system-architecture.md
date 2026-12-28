@@ -21,6 +21,8 @@ Native C++ user-mode agent ── common JSON event contract ── TLS ──�
 
 The Linux agent is a future component. Its planned inputs include Linux Audit and selected eBPF programs, with C-based eBPF code and compatibility checks. Memory analysis is a separate authorized workflow, not part of routine telemetry. Kernel telemetry is distinct from user-mode telemetry; this phase adds no Windows kernel driver and makes no kernel visibility claim.
 
+The current React dashboard reads only development-gated synthetic endpoint and event fixtures. Security analytics is descriptive aggregation over those same fixtures. No production endpoint/event read path, operator authentication, or resource authorization is available. The application must not be exposed as a real endpoint security service.
+
 ## Architecture rules
 
 - `schemas/events/` is the authoritative event contract.

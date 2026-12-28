@@ -11,6 +11,7 @@ permissions:
 jobs:
   backend:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: backend
@@ -21,6 +22,13 @@ jobs:
           python-version: "3.12"
           cache: pip
           cache-dependency-path: backend/pyproject.toml
-      - run: python -m pip install -e ".[dev]"
-      - run: python -m pytest
-      - run: python -m ruff check .
+      - name: Install backend and test dependencies
+        run: python -m pip install -e ".[dev]"
+      - name: Run backend tests
+        run: python -m pytest
+      - name: Run Ruff
+        run: python -m ruff check .
+      - name: Render initial migration SQL
+        env:
+          SENTINEL_DATABASE_URL: postgresql+psycopg://localhost/sentinel_offline
+        run: python -m alembic upgrade head --sql

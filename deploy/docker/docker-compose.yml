@@ -1,1 +1,50 @@
-# Reserved for a future deployment phase; no services are defined in Phase 1.
+name: sentinel-x-local-dev
+
+services:
+  postgres:
+    image: postgres:18.7-alpine3.25
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-sentinel_x_dev}
+      POSTGRES_USER: ${POSTGRES_USER:-sentinel_dev}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD to a local-only URL-safe value}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - sentinel_x_dev_db:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 10s
+
+  backend:
+    build:
+      context: ../..
+      dockerfile: backend/Dockerfile
+    environment:
+      SENTINEL_ENVIRONMENT: development
+      SENTINEL_LOG_LEVEL: INFO
+      SENTINEL_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-sentinel_dev}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD to a local-only URL-safe value}@postgres:5432/${POSTGRES_DB:-sentinel_x_dev}
+      SENTINEL_API_PREFIX: /api/v1
+      SENTINEL_CORS_ORIGINS: '["http://localhost:5173"]'
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ../..
+      dockerfile: frontend/Dockerfile
+    environment:
+      VITE_SENTINEL_API_URL: http://localhost:8000/api/v1
+    ports:
+      - "127.0.0.1:5173:5173"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  sentinel_x_dev_db:

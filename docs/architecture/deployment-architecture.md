@@ -1,5 +1,7 @@
 # Deployment architecture
 
-Phase 1 supports developer setup only. The planned topology has a Windows user-mode service communicating with a FastAPI backend over authenticated TLS, PostgreSQL behind the backend, and a browser frontend consuming backend APIs. Local development may run the backend and PostgreSQL on one trusted development host; this is not a production deployment profile.
+The planned product topology has a Windows user-mode service communicating with a FastAPI backend over authenticated TLS, PostgreSQL behind the backend, and a browser frontend consuming backend APIs. The agent, live ingest, operator authentication, authorization, and production telemetry boundary are not implemented.
 
-The frontend may be served separately from the API. Production TLS termination, identity provider, network zones, backup, upgrade, and high-availability design remain open and must be documented before deployment claims. Docker files remain future deployment placeholders; Docker was not detected in the audited environment and is not required for this phase.
+The loopback-only development stack is defined in [deployment instructions](../DEPLOYMENT.md), using the existing FastAPI/PostgreSQL/React architecture. It explicitly enables deterministic synthetic fixtures and is not a production deployment. Backend defaults to production mode, which hides development fixtures and OpenAPI docs. CORS origins must be exact; production origins must use HTTPS.
+
+Production TLS termination, identity provider, operator/resource authorization, network zones, backup and restore, upgrade/rollback, availability, observability, and incident response remain open. No production deployment profile is provided. Docker configuration was added for development but was not built or run on the audited host because Docker is unavailable.

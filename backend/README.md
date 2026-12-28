@@ -1,10 +1,10 @@
 # SENTINEL-X backend foundation
 
-Python 3.12+, FastAPI, Pydantic Settings, SQLAlchemy 2, Alembic, and PostgreSQL are the approved backend direction. The current code provides application configuration, API routing, liveness/readiness checks, and initial endpoint/event persistence models. Event ingestion, authentication, detections, incidents, and response are not implemented.
+Python 3.12+, FastAPI, Pydantic Settings, SQLAlchemy 2, Alembic, and PostgreSQL are the approved backend direction. The current API provides health routes and development-only synthetic endpoint, event, and aggregate analytics reads, plus initial endpoint/event persistence models. It defaults to production mode; synthetic fixture routes and OpenAPI docs are enabled only in explicit development mode. Event ingestion, operator authentication/authorization, detections, incidents, and response are not implemented.
 
 ## Local setup
 
-Install PostgreSQL separately, copy the repository `.env.example` to `.env`, and set a local database URL. Then, from this directory, install the development extra and migrate:
+For the integrated local development database and dashboard, see the root [deployment guide](../docs/DEPLOYMENT.md). To run the backend directly, configure a disposable local PostgreSQL database and `SENTINEL_DATABASE_URL`, then install and migrate from this directory:
 
 ```sh
 python -m venv .venv
@@ -13,7 +13,7 @@ alembic upgrade head
 uvicorn app.main:app --reload
 ```
 
-The API liveness endpoint is `/api/v1/health/live`; readiness is `/api/v1/health/ready` and requires a reachable PostgreSQL database. In `SENTINEL_ENVIRONMENT=development` only, `/api/v1/endpoints` and `/api/v1/events` return deterministic development fixtures with `data_mode: "synthetic"`. These read-only routes return 404 outside development and do not represent enrolled endpoints or collected telemetry. Never place real credentials in source control or log database URLs.
+The API liveness endpoint is `/api/v1/health/live`; readiness is `/api/v1/health/ready` and requires a reachable PostgreSQL database. In `SENTINEL_ENVIRONMENT=development` only, endpoint, event, and analytics read routes return deterministic fixtures or aggregates labeled `data_mode: "synthetic"`. They return 404 outside development and do not represent enrolled endpoints or collected telemetry. Lists accept bounded pagination (`page` from 1; `page_size` 1–100). Endpoint search uses `q` across hostname and ID. Event listing supports combined `q` (event ID/type), exact `event_type`, exact `severity` (including the filter-only `not_defined` category), `endpoint_id`, and inclusive RFC 3339 `start`/`end` bounds. `GET /api/v1/analytics` accepts combined event type, severity, endpoint, and date filters and returns counts, percentages, and observed timestamp buckets without event records. See [Endpoint and event exploration](../docs/architecture/endpoint-event-exploration.md) and [Security analytics](../docs/architecture/security-analytics.md) for contracts. Never place real credentials in source control or log database URLs.
 
 ## Tests
 

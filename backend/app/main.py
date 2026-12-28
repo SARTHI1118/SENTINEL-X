@@ -13,10 +13,17 @@ def create_app() -> FastAPI:
 
     settings = get_settings()
     configure_logging(settings.log_level)
+    development = settings.environment == "development"
     application = FastAPI(
         title="SENTINEL-X API",
         version="0.1.0",
-        description="Backend foundation; endpoint telemetry and response are not implemented.",
+        description=(
+            "Development dashboard fixtures are synthetic. Live endpoint telemetry, "
+            "operator authentication, authorization, detections, and response are not implemented."
+        ),
+        docs_url="/docs" if development else None,
+        redoc_url="/redoc" if development else None,
+        openapi_url=f"{settings.api_prefix}/openapi.json" if development else None,
     )
     if settings.cors_origins:
         application.add_middleware(

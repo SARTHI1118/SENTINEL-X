@@ -2,9 +2,10 @@ import { Link, NavLink, Outlet } from "react-router-dom";
 
 const links = [
   ["/", "Overview", "01"],
-  ["/endpoints", "Endpoints", "02"],
-  ["/events", "Events", "03"],
-  ["/system-health", "System health", "04"],
+  ["/analytics", "Security analytics", "02"],
+  ["/endpoints", "Endpoints", "03"],
+  ["/events", "Events", "04"],
+  ["/system-health", "System health", "05"],
 ] as const;
 
 export function DashboardLayout() {

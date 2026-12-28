@@ -10,5 +10,8 @@ The approved direction is a Windows-first, cross-platform EDR. The first demonst
 - [Deployment architecture](architecture/deployment-architecture.md)
 - [Telemetry coverage matrix](architecture/telemetry-coverage-matrix.md)
 - [Known limitations](architecture/known-limitations.md)
+- [Security analytics](architecture/security-analytics.md)
+- [Endpoint and event exploration](architecture/endpoint-event-exploration.md)
+- [Deployment and local operations](DEPLOYMENT.md)
 
 Approved decisions are recorded in [Architecture Decision Records](decisions/0001-technology-stack.md). Major decisions cover technology, native Windows agent, event contract, database, communications, Windows telemetry, future Linux telemetry, and memory forensics.

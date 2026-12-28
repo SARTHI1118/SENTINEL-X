@@ -1,7 +1,10 @@
 """Backend process-level health checks."""
 
 from fastapi.testclient import TestClient
+from pydantic import SecretStr
 
+from app.config import Settings
+from app.database import connection as database_connection
 from app.health import routes as health_routes
 from app.main import create_app
 
@@ -54,3 +57,31 @@ def test_readiness_fails_without_leaking_database_error(monkeypatch) -> None:
     assert response.status_code == 503
     assert response.json() == {"status": "not_ready", "database": "unavailable"}
     assert "private connection details" not in response.text
+
+
+def test_readiness_executes_query_against_available_database(monkeypatch) -> None:
+    monkeypatch.setattr(
+        database_connection,
+        "get_settings",
+        lambda: Settings(database_url=SecretStr("sqlite://")),
+    )
+    database_connection.get_engine.cache_clear()
+    engine = database_connection.get_engine()
+    try:
+        response = TestClient(create_app()).get("/api/v1/health/ready")
+        assert response.status_code == 200
+        assert response.json() == {"status": "ready", "database": "available"}
+    finally:
+        engine.dispose()
+        database_connection.get_engine.cache_clear()
+
+
+def test_readiness_without_database_url_returns_sanitized_unavailable(monkeypatch) -> None:
+    monkeypatch.setattr(
+        database_connection, "get_settings", lambda: Settings(database_url=None)
+    )
+    database_connection.get_engine.cache_clear()
+    response = TestClient(create_app()).get("/api/v1/health/ready")
+    database_connection.get_engine.cache_clear()
+    assert response.status_code == 503
+    assert response.json() == {"status": "not_ready", "database": "unavailable"}

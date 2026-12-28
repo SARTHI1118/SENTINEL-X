@@ -124,3 +124,20 @@ Results:
 - `python -m alembic upgrade head --sql` with a placeholder URL: **passed as offline SQL generation only**. It rendered the initial PostgreSQL tables, foreign key, indexes, and Alembic version insert. This did not connect to PostgreSQL and does not count as a database migration test.
 - The local PostgreSQL 18 service is running and port 5432 accepts TCP, but neither `SENTINEL_DATABASE_URL` nor the repository `.env` provides a DSN. A passwordless connection to `127.0.0.1:5432` as `postgres` was rejected (`fe_sendauth: no password supplied`). No database was created or changed. Fresh-database migration verification is **blocked** until a local disposable-database credential is supplied/configured.
 - Phase 1.5 remains **incomplete** until the corrected changes are pushed by the owner, the resulting backend and Linux backend GitHub checks both pass (including Ruff), and the initial migration succeeds against a fresh disposable PostgreSQL database. No production database should be used.
+
+## Phase 2.4 reassessment — 2026-12-29
+
+This reassessment supersedes the hosted-CI status above only where current evidence is available. Phase 1.5 is still **not fully closed**: current workflow files were inspected and local checks pass, but the newest hosted GitHub Actions results could not be queried from this environment. No `gh` CLI or GitHub credentials are available, and anonymous Actions API access did not return job results. Do not interpret workflow configuration as proof of a hosted run.
+
+### Current local evidence
+
+- Backend: `python -m pytest -p no:cacheprovider` — **55 passed**; `python -m ruff check .` — **passed**. One upstream Starlette/httpx deprecation warning remains.
+- Migration: `python -m alembic upgrade head --sql` — **passed as offline PostgreSQL SQL rendering**; `python -m alembic heads` reports `0001_endpoint_events (head)`. A clean database migration is still **unverified**.
+- Readiness: tests exercise successful and failed database checks with SQLite and a missing DSN; they verify the generic unavailable response. They do not verify PostgreSQL connectivity.
+- PostgreSQL: localhost TCP accepts connections, but no disposable DB credentials are configured and `psql`/`pg_isready` are unavailable. No DB writes were made.
+- Frontend: `npm test -- --run` — **9 passed**; `npm run typecheck` — **passed**; `npm run build` — **passed**. Frontend lint is not configured. A complete npm lockfile is absent, so CI currently uses `npm install` rather than `npm ci`.
+- Docker/Compose: not installed, so image builds, Compose validation, and container health checks remain **unverified**.
+
+### Workflow status
+
+`.github/workflows/python-tests.yml` installs `.[dev]`, runs pytest and Ruff, and renders the initial migration offline. `.github/workflows/frontend-tests.yml` installs npm dependencies, then runs typecheck, tests, and production build. The duplicate `.github/workflows/linux-build.yml` job was removed because it repeated the backend checks. Hosted workflow outcomes remain unknown until an authorized current run is available.

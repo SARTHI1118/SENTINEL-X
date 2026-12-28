@@ -1,1 +1,20 @@
-# Reserved for a future deployment phase. Docker is not required or configured in Phase 1.
+FROM python:3.12.16-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+
+WORKDIR /workspace
+COPY backend ./backend
+COPY schemas ./schemas
+
+RUN python -m pip install --no-cache-dir --disable-pip-version-check ./backend \
+    && useradd --system --uid 10001 --create-home sentinel
+
+WORKDIR /workspace/backend
+USER 10001:10001
+
+EXPOSE 8000
+HEALTHCHECK --interval=20s --timeout=3s --start-period=30s --retries=3 \
+  CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health/ready', timeout=2)"
+
+CMD ["sh", "-c", "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000"]
