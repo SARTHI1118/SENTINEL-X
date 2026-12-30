@@ -21,7 +21,7 @@ jobs:
         with:
           node-version-file: frontend/.nvmrc
       - name: Install frontend dependencies
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
       - name: Typecheck frontend
         run: npm run typecheck
       - name: Run frontend tests

@@ -34,6 +34,8 @@ tests/           Cross-component validation and lab tests
 
 Phases 2.1–2.3 provide dashboard, endpoint/event exploration, and descriptive analytics over deterministic sample records. They do not imply enrolled or connected real endpoints, collected telemetry, actual detections, threats, or security verdicts. Development fixture APIs are disabled unless `SENTINEL_ENVIRONMENT=development`. The supported Windows user-mode agent, telemetry collectors, production event ingestion, detections, response actions, operator authentication, and authorization are not implemented. Linux, kernel telemetry, and memory acquisition are future work and must not be represented as available capabilities.
 
+Phase 2.4 integration and deployment-readiness evidence is recorded in the [Phase 2.4 audit](docs/architecture/phase-2.4-audit.md). Local frontend/backend checks passed; clean PostgreSQL migration, Docker runtime, and hosted GitHub Actions results remain unverified.
+
 ## Getting started
 
 Read [development setup](docs/DEVELOPMENT.md), [system architecture](docs/architecture/system-architecture.md), and the [project roadmap](docs/roadmap/project-roadmap.md). Windows native development requires Visual Studio Build Tools with MSVC and the Windows SDK, plus CMake. No dependencies are installed automatically by this repository setup.

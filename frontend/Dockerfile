@@ -3,8 +3,8 @@ FROM node:24.24.0-alpine
 ENV VITE_SENTINEL_API_URL=http://localhost:8000/api/v1
 WORKDIR /workspace/frontend
 
-COPY frontend/package.json ./package.json
-RUN npm install --no-audit --no-fund
+COPY frontend/package.json frontend/package-lock.json ./
+RUN npm ci --no-audit --no-fund
 COPY frontend/ ./
 RUN chown -R node:node /workspace/frontend
 

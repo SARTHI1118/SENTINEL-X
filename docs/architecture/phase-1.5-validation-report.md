@@ -141,3 +141,23 @@ This reassessment supersedes the hosted-CI status above only where current evide
 ### Workflow status
 
 `.github/workflows/python-tests.yml` installs `.[dev]`, runs pytest and Ruff, and renders the initial migration offline. `.github/workflows/frontend-tests.yml` installs npm dependencies, then runs typecheck, tests, and production build. The duplicate `.github/workflows/linux-build.yml` job was removed because it repeated the backend checks. Hosted workflow outcomes remain unknown until an authorized current run is available.
+
+## Phase 2.4 validation update — 2026-12-30
+
+This update supersedes the frontend lockfile and local check counts above where current evidence is available. The full audit and limits are in the [Phase 2.4 audit](phase-2.4-audit.md).
+
+- Backend `pytest -p no:cacheprovider`: **55 passed**, one Starlette/httpx deprecation warning.
+- Backend Ruff: **passed**.
+- Alembic offline SQL rendering with a placeholder PostgreSQL URL: **passed**; `0001_endpoint_events` remains the single head. No database connection occurred.
+- Frontend `npm run typecheck`: **passed**; `npm test`: **10 passed** across two files; `npm run build`: **passed**.
+- Added a committed `frontend/package-lock.json`; CI, the frontend Docker build, and local instructions now use `npm ci`.
+- Fixed a late-response race in the frontend resource hook and added a regression test.
+- Clean PostgreSQL migration, Docker/Compose runtime checks, and current hosted GitHub Actions results remain **unverified**. Phase 1.5 is still not fully closed, and Phase 2.4 remains **PARTIAL**.
+
+## Phase 2.4 follow-up verification — 2026-12-30
+
+- PyYAML 6.0.5 parsed all four GitHub workflow files. Hosted run results remain unavailable because no `gh` CLI/authenticated connection is configured.
+- PostgreSQL 18 service is running and `pg_isready` succeeds. Readiness against the live service with missing credentials returned a sanitized 503. A fresh migration remains unverified because the account has no database credentials; no database was modified.
+- Replaced the test-only `httpx` extra with Starlette-recommended `httpx2>=2,<3`. Backend pytest again reports **55 passed**, with no deprecation warning; Ruff passed.
+- Docker static configuration review passed, including loopback bindings, required password interpolation, service health dependencies, and migration-before-server startup. Backend Docker command now uses `exec uvicorn` for signal forwarding. Docker runtime remains unverified because Docker is unavailable.
+- Frontend clean install, typecheck, 10 tests, and production build passed in an isolated temporary copy because workspace Node processes held files during `npm ci` cleanup. See the Phase 2.4 audit for the exact commands and remaining local dependency-tree recovery note.

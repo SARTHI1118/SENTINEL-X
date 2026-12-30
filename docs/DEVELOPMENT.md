@@ -39,7 +39,7 @@ In the second, start the frontend:
 ```powershell
 Set-Location frontend
 $env:VITE_SENTINEL_API_URL = "http://localhost:8000/api/v1"
-npm install
+npm ci
 npm run dev
 ```
 

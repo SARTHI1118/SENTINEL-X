@@ -9,7 +9,7 @@ React, TypeScript, and Vite provide the Overview, Security Analytics, Endpoints,
 ## Commands
 
 ```sh
-npm install
+npm ci
 npm run dev
 npm run typecheck
 npm test
@@ -23,7 +23,7 @@ From PowerShell, with the backend running on port 8000:
 ```powershell
 Set-Location frontend
 $env:VITE_SENTINEL_API_URL = "http://localhost:8000/api/v1"
-npm install
+npm ci
 npm run dev
 ```
 
