@@ -1,7 +1,7 @@
 # Phase 2.4 integration and readiness audit
 
-Audit date: 2026-12-30  
-Repository: `main` at `2d22c9a` before Phase 2.4 edits  
+Audit date: 2026-12-30
+Repository baseline: `main` at `2d22c9a` before Phase 2.4 edits
 Scope: existing application foundation, Phase 2 dashboard integration, hardening, CI, and local development deployment. This is not a production EDR certification.
 
 ## Audit findings
@@ -153,3 +153,22 @@ The interrupted workspace install left its ignored `frontend/node_modules` tree 
 ## Updated phase assessment
 
 **PARTIAL.** Backend and frontend checks pass without the deprecation warning; all workflow YAML files parse; PostgreSQL availability and sanitized failure behavior are verified; Docker configuration has been source-reviewed and its signal forwarding corrected. Phase 2.4 remains incomplete because no authenticated disposable PostgreSQL migration, Docker runtime/health/restart, or hosted Actions result could be verified.
+
+## Final verification update — 2026-12-31
+
+This update records checks rerun against the current checkout at `2f00462`. It does not change the phase assessment or turn unavailable hosted/runtime evidence into a pass.
+
+| Check | Result | Evidence and limits |
+|---|---|---|
+| Backend tests | **PASS** | `backend/.venv/Scripts/python.exe -m pytest -p no:cacheprovider` — 55 passed, no deprecation warning. |
+| Backend Ruff | **PASS** | `backend/.venv/Scripts/python.exe -m ruff check backend` from the repository root — all checks passed. |
+| Frontend typecheck, tests, and build | **PASS** | Reran `npm run typecheck`, `npm test`, and `npm run build` in `%TEMP%\sentinel-x-phase24-frontend-isolated-20261230`. SHA-256 comparisons showed every frontend source/config/lockfile file matched the repository; the only temp-only file was generated `tsconfig.tsbuildinfo`. Typecheck passed, 10 tests passed, and Vite build passed. |
+| Workspace frontend dependency install | **NOT VERIFIED** | `npm ci --no-audit --no-fund` failed with registry access `EACCES`; `npm ci --offline` failed with `ENOTCACHED`. The existing workspace `node_modules` is not a complete install. |
+| Frontend lint | **NOT APPLICABLE** | `frontend/package.json` has no lint script and no frontend linter is configured. TypeScript checking and tests did run. |
+| Workflow YAML | **PASS** | PyYAML parsed all four `.github/workflows/*.yml` files in this review. |
+| Hosted workflow results | **NOT VERIFIED** | No `gh` CLI or authenticated GitHub connection is available; public GitHub lookups were inaccessible. |
+| PostgreSQL clean migration | **NOT VERIFIED** | No authenticated disposable database credentials/client are available. Offline SQL and mocked/readiness-failure checks are not a live migration. |
+| Docker/Compose runtime | **NOT VERIFIED** | Docker and Compose are unavailable. Static source review does not establish image build, migration, health, or restart behavior. |
+| Repository whitespace check | **PASS for this working update** | Removed trailing spaces from the two audit metadata lines. `git diff --check` passed after the documentation updates. |
+
+No formal Phase 2.4 acceptance-criteria checklist was found in the repository. This audit treats successful local backend/frontend checks, passing hosted backend/frontend/native workflows, a clean disposable PostgreSQL migration, and a working disposable Compose lifecycle as the closeout evidence required by the documented scope. Hosted CI, live database migration, and Compose runtime evidence are still missing, so the overall assessment remains **PARTIAL**.

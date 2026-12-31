@@ -161,3 +161,14 @@ This update supersedes the frontend lockfile and local check counts above where 
 - Replaced the test-only `httpx` extra with Starlette-recommended `httpx2>=2,<3`. Backend pytest again reports **55 passed**, with no deprecation warning; Ruff passed.
 - Docker static configuration review passed, including loopback bindings, required password interpolation, service health dependencies, and migration-before-server startup. Backend Docker command now uses `exec uvicorn` for signal forwarding. Docker runtime remains unverified because Docker is unavailable.
 - Frontend clean install, typecheck, 10 tests, and production build passed in an isolated temporary copy because workspace Node processes held files during `npm ci` cleanup. See the Phase 2.4 audit for the exact commands and remaining local dependency-tree recovery note.
+
+## Phase 2.4 final verification - 2026-12-31
+
+This update supersedes the prior local frontend dependency-tree recovery note. It does not supersede the outstanding hosted CI, authenticated PostgreSQL migration, or Docker runtime blockers.
+
+- The current checkout is `main` at `2f00462`, tracking `origin/main`, with no pre-existing tracked changes at review start.
+- Backend pytest: **55 passed** with no Starlette/httpx deprecation warning. Ruff: **passed**.
+- Frontend repository source/config/lockfile hashes match the isolated temporary copy. Typecheck passed, **10 tests passed** in two files, and the production build passed there.
+- Workspace `npm ci --no-audit --no-fund` could not access the npm registry (`EACCES`); offline retry reported `ENOTCACHED`. The workspace dependency tree remains incomplete. The isolated copy supplied the frontend test dependencies and generated build output outside the repository.
+- All four workflow YAML files parsed successfully. No lint script or configured frontend linter exists.
+- Hosted GitHub Actions results could not be retrieved; PostgreSQL clean migration credentials/client and Docker/Compose remain unavailable. These checks are still **NOT VERIFIED** and Phase 2.4 remains **PARTIAL**.

@@ -21,7 +21,7 @@ Audit date: 2026-12-29. This Phase 2.4 audit ran application checks in the exist
 - Windows SDK registry key was not detected. No SDK installation is claimed.
 - `psql` client is not on PATH, although a PostgreSQL service is running.
 - `psql`, `pg_isready`, Docker, and Docker Compose are unavailable. A PostgreSQL Windows service accepts TCP on localhost:5432, but no application DSN is configured and the service was not used for database writes.
-- No frontend package lock is present. An offline attempt could not produce a complete cross-platform lock because required npm packages were unavailable in cache. Python dependencies are declared by `pyproject.toml` without a lockfile.
+- Python dependencies are declared by `pyproject.toml` without a lockfile. The frontend now has a committed npm lockfile and CI uses `npm ci`.
 - Kali Linux was not inspected during this Windows host check.
 
 Tool absence is based on executable/registry/service checks, not on guessed install directories. A developer shell can have a different PATH; verify from the actual Visual Studio Developer PowerShell before native work.
@@ -57,14 +57,14 @@ python -m alembic heads
 Pop-Location
 
 Push-Location frontend
-npm install
+npm ci
 npm run typecheck
 npm test
 npm run build
 Pop-Location
 ```
 
-The Phase 2.4 run used the repository's already available Python environment and frontend `node_modules`; dependency installation was not repeated. `npm ci` is not available until a complete lockfile is added. There is no frontend lint script or configured frontend linter. Hosted GitHub Actions results were not accessible from this environment; workflow definitions were inspected locally.
+The 2026-12-29 environment snapshot predates the committed frontend lockfile and should be read as historical tool-detection evidence. In the 2026-12-31 closeout review, workspace `npm ci` was blocked by registry access (`EACCES`) and the offline retry lacked a cached package (`ENOTCACHED`). Frontend typecheck, tests, and build passed in the documented isolated temporary copy after all frontend source/config/lockfile files were hash-compared with the checkout. There is no frontend lint script or configured frontend linter. Hosted GitHub Actions results remain unavailable; workflow definitions and YAML syntax were reviewed locally.
 
 Offline Alembic SQL generation validates migration rendering only. A clean PostgreSQL migration remains unverified until a disposable database and local credentials are available. The Compose configuration is also unverified because Docker and Compose are unavailable. See [Deployment](../DEPLOYMENT.md) for reproducible local commands and those limitations.
 
