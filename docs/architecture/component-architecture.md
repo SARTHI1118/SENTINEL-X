@@ -2,7 +2,7 @@
 
 | Component | Owns | Does not own in this phase |
 |---|---|---|
-| Windows native agent | Supported Windows collection, source-specific translation, local buffer, event serialization, future transport, agent health | Backend policy, detection decisions, database, kernel driver, response actions |
+| Windows native agent | Current foundation: local configuration, persisted opaque identity, structured operational logs, process lifecycle, in-process health state, and lightweight event-envelope serialization | Telemetry collection, enrollment, authenticated transport, backend policy, database, kernel driver, response actions |
 | Shared event contract | Versioned JSON event envelope and event-specific constraints under `schemas/events/` | Runtime-specific duplicate schema definitions |
 | Backend | API, authn/authz, registration, ingestion validation, normalization, storage, detections, alerts, incidents, response authorization, audit, backend health | OS-native collection |
 | Detection content | Reviewed/versioned rule files and coverage metadata | Collection code or backend implementation |
