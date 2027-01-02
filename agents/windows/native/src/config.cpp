@@ -26,6 +26,13 @@ namespace {
     return result;
 }
 
+[[nodiscard]] std::filesystem::path path_from_utf8(std::string_view value) {
+    std::u8string encoded;
+    encoded.reserve(value.size());
+    for (const unsigned char byte : value) encoded.push_back(static_cast<char8_t>(byte));
+    return std::filesystem::path(encoded);
+}
+
 }  // namespace
 
 bool is_valid_agent_id(const std::string& value) noexcept {
@@ -118,7 +125,7 @@ AgentConfig load_config(const std::filesystem::path& path) {
             config.health_interval = std::chrono::seconds(parsed);
         } else if (key == "state_directory") {
             if (value.empty()) throw std::invalid_argument("state_directory cannot be empty");
-            config.state_directory = std::filesystem::u8path(value);
+            config.state_directory = path_from_utf8(value);
             if (!config.state_directory.is_absolute()) throw std::invalid_argument("state_directory must be an absolute path");
         } else {
             throw std::invalid_argument("Unknown agent configuration key");

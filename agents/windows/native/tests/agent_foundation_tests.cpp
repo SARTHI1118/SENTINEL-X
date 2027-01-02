@@ -75,6 +75,14 @@ void test_config_validation() {
     require_rejected([&] { (void)sentinel::windows::load_config(path); }, "duplicate configuration key accepted");
     write_config(path, "state_directory=relative\\state\n");
     require_rejected([&] { (void)sentinel::windows::load_config(path); }, "relative state directory accepted");
+    const std::string utf8_state_directory = "C:\\lab\\\xC3\xA9";
+    write_config(path, "state_directory=" + utf8_state_directory + "\n");
+    const auto unicode_config = sentinel::windows::load_config(path);
+    std::string roundtrip_path;
+    for (const char8_t byte : unicode_config.state_directory.u8string()) {
+        roundtrip_path.push_back(static_cast<char>(byte));
+    }
+    require(roundtrip_path == utf8_state_directory, "UTF-8 state directory encoding changed");
     write_config(path, "log_level=trace\n");
     require_rejected([&] { (void)sentinel::windows::load_config(path); }, "invalid logging level accepted");
     require(sentinel::windows::is_valid_backend_url("http://127.0.0.1:8000/api"), "loopback HTTP should be allowed for development");
