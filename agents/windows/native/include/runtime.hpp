@@ -2,8 +2,10 @@
 
 #include "agent_config.hpp"
 #include "logger.hpp"
+#include "process_monitor.hpp"
 
 #include <atomic>
+#include <optional>
 #include <string>
 
 namespace sentinel::windows {
@@ -14,6 +16,7 @@ struct HealthStatus {
     AgentState state{AgentState::Starting};
     std::string agent_id;
     std::string message;
+    CollectorHealth process_collector;
 };
 
 class AgentRuntime {
@@ -23,6 +26,8 @@ public:
     void request_stop() noexcept;
     void run();
     [[nodiscard]] HealthStatus health() const;
+    [[nodiscard]] std::optional<ProcessTelemetry> pop_process_event();
+    void report_process_handoff_failure() noexcept;
 
 private:
     AgentConfig config_;
@@ -30,6 +35,8 @@ private:
     std::atomic<AgentState> state_{AgentState::Starting};
     std::atomic<bool> start_attempted_{false};
     std::string agent_id_;
+    WindowsEtwProcessSource process_source_;
+    ProcessMonitor process_monitor_;
 };
 
 }  // namespace sentinel::windows

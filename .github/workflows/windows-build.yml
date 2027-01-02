@@ -1,21 +1,35 @@
-name: Windows native foundation build
+name: Windows native agent build
 
 on:
   pull_request:
   push:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  native-foundation:
+  native-agent:
     runs-on: windows-2022
     steps:
       - uses: actions/checkout@v4
       - name: Configure with MSVC
         run: cmake -S agents/windows/native -B agents/windows/native/out -A x64
-      - name: Build foundation target
+      - name: Build native agent and tests
         run: cmake --build agents/windows/native/out --config Release
-      - name: Run registered native tests
-        run: ctest --test-dir agents/windows/native/out -C Release --output-on-failure
+      - name: Run mock-based native unit tests
+        run: ctest --test-dir agents/windows/native/out -C Release -L unit --output-on-failure
+      - name: Run live ETW process integration test
+        shell: pwsh
+        run: |
+          $testOutput = ctest --test-dir agents/windows/native/out -C Release -L integration --output-on-failure 2>&1
+          $testExitCode = $LASTEXITCODE
+          $testOutput | Write-Output
+          if ($testExitCode -ne 0) { exit $testExitCode }
+          if (($testOutput -join "`n") -match "Skipped") {
+            Write-Error "ETW integration test was SKIPPED; this workflow cannot pass without live collection evidence."
+            exit 1
+          } else {
+            Write-Host "ETW integration result: PASSED live process start/stop capture."
+          }
