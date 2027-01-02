@@ -135,7 +135,7 @@ std::optional<ProcessRecord> parse_process_event(std::uint16_t event_id, std::ui
 }
 
 std::string ProcessTelemetry::serialize(const events::Endpoint& endpoint) const {
-    if (endpoint.endpoint_id != endpoint_id_) throw std::invalid_argument("telemetry endpoint does not match event endpoint");
+    if (endpoint.endpoint_id != endpoint_id) throw std::invalid_argument("telemetry endpoint does not match event endpoint");
     std::ostringstream payload;
     payload << "{\"action\":\"" << (process.started ? "start" : "stop") << "\",\"pid\":" << process.pid;
     if (process.parent_pid) payload << ",\"parent_pid\":" << *process.parent_pid;
