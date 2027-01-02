@@ -13,7 +13,7 @@ jobs:
   native-agent:
     runs-on: windows-2022
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Configure with MSVC
         run: cmake -S agents/windows/native -B agents/windows/native/out -A x64
       - name: Build native agent and tests
